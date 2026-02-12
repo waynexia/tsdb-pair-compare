@@ -55,6 +55,16 @@ If the default ports are already in use, override them via env vars:
 - `PROM_HOST_PORT` (default: `19090`)
 - `VM_HOST_PORT` (default: `8429`)
 
+Then pass the matching URLs to the harness:
+
+```bash
+PROM_HOST_PORT=19091 docker compose up -d prometheus-proxy
+uv run tsdb-pair-compare run --prom-url http://127.0.0.1:19091
+
+VM_HOST_PORT=18429 docker compose up -d victoriametrics
+uv run tsdb-pair-compare run --reference victoriametrics --vm-url http://127.0.0.1:18429
+```
+
 ## License
 
 Apache-2.0

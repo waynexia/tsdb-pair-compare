@@ -15,7 +15,7 @@ Use Docker to run Prometheus (as a compute proxy):
 docker compose up -d prometheus-proxy
 ```
 
-If the default port is already in use, override it via `PROM_HOST_PORT`.
+If the default port is already in use, override it via `PROM_HOST_PORT` and pass `--prom-url` to the harness.
 
 It starts a Prometheus instance inside Docker using `configs/prometheus.yaml`.
 This Prometheus acts as a **compute proxy**: it doesn't store synthetic data locally; it fetches
@@ -29,7 +29,7 @@ Use Docker to run VictoriaMetrics:
 docker compose up -d victoriametrics
 ```
 
-If the default port is already in use, override it via `VM_HOST_PORT`.
+If the default port is already in use, override it via `VM_HOST_PORT` and pass `--vm-url` to the harness.
 
 VictoriaMetrics stores the synthetic dataset written by the tool (via `remote_write` at `/api/v1/write`) and serves PromQL via `/api/v1/query*`.
 

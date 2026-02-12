@@ -85,7 +85,7 @@ def _align_epoch_seconds(epoch_s: int, step_s: int) -> int:
 
 
 def default_run_id(now: dt.datetime) -> str:
-    return now.astimezone(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    return now.astimezone(dt.UTC).strftime("%Y%m%dT%H%M%SZ")
 
 
 def compute_time_range(now: dt.datetime, days: int, step_s: int) -> TimeRange:
@@ -100,7 +100,9 @@ def compute_time_range(now: dt.datetime, days: int, step_s: int) -> TimeRange:
 def compute_time_range_from_bounds(start_ms: int, end_ms_exclusive: int, step_s: int) -> TimeRange:
     step_ms = step_s * 1000
     if start_ms >= end_ms_exclusive:
-        raise ValueError(f"invalid range: start_ms={start_ms} >= end_ms_exclusive={end_ms_exclusive}")
+        raise ValueError(
+            f"invalid range: start_ms={start_ms} >= end_ms_exclusive={end_ms_exclusive}"
+        )
     span = end_ms_exclusive - start_ms
     if span % step_ms != 0:
         raise ValueError(
@@ -146,7 +148,9 @@ def prom_remote_write(
         timeout=timeout_s,
     )
     if resp.status_code not in expect_status:
-        raise RuntimeError(f"remote_write failed: status={resp.status_code}, body={resp.text[:512]}")
+        raise RuntimeError(
+            f"remote_write failed: status={resp.status_code}, body={resp.text[:512]}"
+        )
 
 
 def greptime_remote_write(
@@ -190,7 +194,7 @@ def build_labels(metric: str, instance: str, run_id: str) -> list[types_pb2.Labe
         types_pb2.Label(name="env", value="dev"),
         types_pb2.Label(name=RUN_LABEL_KEY, value=run_id),
     ]
-    labels.sort(key=lambda l: l.name)
+    labels.sort(key=lambda lbl: lbl.name)
     return labels
 
 
@@ -291,7 +295,9 @@ def ingest_synthetic_data(
             f"Ingested {total} time series into GreptimeDB db={db} (physical_table={physical_table}) and VictoriaMetrics."
         )
     else:
-        print(f"Ingested {total} time series into GreptimeDB db={db} (physical_table={physical_table}).")
+        print(
+            f"Ingested {total} time series into GreptimeDB db={db} (physical_table={physical_table})."
+        )
 
 
 def get_json(
@@ -573,7 +579,7 @@ def compare_prom_responses(
     rhs_by_key = {s.labels: s.samples for s in rhs_series}
 
     if set(lhs_by_key.keys()) == set(rhs_by_key.keys()):
-        for k in lhs_by_key.keys():
+        for k in lhs_by_key:
             l_samples = lhs_by_key[k]
             r_samples = rhs_by_key[k]
             if len(l_samples) != len(r_samples):
@@ -675,7 +681,7 @@ def compare_prom_responses(
     lhs_reduced = {drop_name(s.labels): s.samples for s in lhs_series}
     rhs_reduced = {drop_name(s.labels): s.samples for s in rhs_series}
     if set(lhs_reduced.keys()) == set(rhs_reduced.keys()) and len(lhs_reduced) == len(lhs_series):
-        for k in lhs_reduced.keys():
+        for k in lhs_reduced:
             l_samples = lhs_reduced[k]
             r_samples = rhs_reduced[k]
             for (lt, lv), (rt, rv) in zip(l_samples, r_samples, strict=False):
@@ -743,7 +749,9 @@ def build_query_cases(time_range: TimeRange, run_id: str) -> list[QueryCase]:
 
     r = f'{RUN_LABEL_KEY}="{run_id}"'
     return [
-        QueryCase(name="instant_gauge", kind="instant", query=f"pairv_gauge_00{{{r}}}", time_s=t_instant),
+        QueryCase(
+            name="instant_gauge", kind="instant", query=f"pairv_gauge_00{{{r}}}", time_s=t_instant
+        ),
         QueryCase(
             name="instant_counter",
             kind="instant",
@@ -817,9 +825,7 @@ def build_query_cases(time_range: TimeRange, run_id: str) -> list[QueryCase]:
         QueryCase(
             name="count_by_metric_name",
             kind="range",
-            query=(
-                f"count by(__name__)({{__name__=~\"pairv_(gauge|counter)_0[0-9]\",{r}}})"
-            ),
+            query=(f'count by(__name__)({{__name__=~"pairv_(gauge|counter)_0[0-9]",{r}}})'),
             start_s=start_short,
             end_s=end_s,
             step_s=step_long,
@@ -851,8 +857,8 @@ def write_report(
     lines: list[str] = []
     lines.append("# PromQL Pair-Validation Report")
     lines.append("")
-    lines.append(f"- Generated at: `{now.astimezone(dt.timezone.utc).isoformat()}`")
-    lines.append(f"- Run label: `{RUN_LABEL_KEY}=\"{run_id}\"`")
+    lines.append(f"- Generated at: `{now.astimezone(dt.UTC).isoformat()}`")
+    lines.append(f'- Run label: `{RUN_LABEL_KEY}="{run_id}"`')
     lines.append(f"- GreptimeDB: `{greptime}` (db=`{db}`, physical_table=`{physical_table}`)")
     lines.append("")
 
@@ -929,7 +935,7 @@ def write_report(
 
 
 def run(args: argparse.Namespace) -> int:
-    now = dt.datetime.now(dt.timezone.utc)
+    now = dt.datetime.now(dt.UTC)
     run_id = args.run_id or default_run_id(now)
 
     if (args.start_ms is None) != (args.end_ms_exclusive is None):
@@ -1101,10 +1107,7 @@ def build_parser() -> argparse.ArgumentParser:
         action="append",
         choices=["prometheus", "victoriametrics"],
         default=None,
-        help=(
-            "Reference engine(s) to compare with GreptimeDB (repeatable). "
-            "Default: prometheus."
-        ),
+        help=("Reference engine(s) to compare with GreptimeDB (repeatable). Default: prometheus."),
     )
     run_p.add_argument("--db", default=DEFAULT_DB)
     run_p.add_argument("--physical-table", default=DEFAULT_PHYSICAL_TABLE)

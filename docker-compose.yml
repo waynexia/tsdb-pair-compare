@@ -3,7 +3,7 @@ services:
     image: ${PROMETHEUS_IMAGE:-prom/prometheus:latest}
     container_name: tsdb-pair-compare-prometheus-proxy
     ports:
-      - "19090:9090"
+      - "${PROM_HOST_PORT:-19090}:9090"
     volumes:
       - ./configs/prometheus.yaml:/etc/prometheus/prometheus.yml:ro
     extra_hosts:
@@ -18,7 +18,7 @@ services:
     image: ${VICTORIAMETRICS_IMAGE:-victoriametrics/victoria-metrics:latest}
     container_name: tsdb-pair-compare-victoriametrics
     ports:
-      - "8429:8428"
+      - "${VM_HOST_PORT:-8429}:8428"
     volumes:
       - victoriametrics-data:/victoria-metrics-data
     command:

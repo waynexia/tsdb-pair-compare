@@ -50,6 +50,11 @@ docker compose up -d prometheus-proxy
 docker compose up -d victoriametrics
 ```
 
+If the default ports are already in use, override them via env vars:
+
+- `PROM_HOST_PORT` (default: `19090`)
+- `VM_HOST_PORT` (default: `8429`)
+
 ## License
 
 Apache-2.0

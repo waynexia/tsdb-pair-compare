@@ -4,5 +4,5 @@ global:
 scrape_configs: []
 
 remote_read:
-  - url: "http://host.docker.internal:4000/v1/prometheus/read?db=prometheus_proxy"
+  - url: "http://host.docker.internal:4000/v1/prometheus/read?db=prometheus_proxy&physical_table=pair_validation_physical_table"
     read_recent: true

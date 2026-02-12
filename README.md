@@ -38,6 +38,18 @@ uv run tsdb-pair-compare run --reference prometheus --reference victoriametrics
 
 The report defaults to `./pair-validation-report.md`.
 
+## Reference Engines (Docker)
+
+This repo includes a `docker-compose.yml` for starting reference engines locally:
+
+```bash
+# Prometheus (compute proxy via remote_read from GreptimeDB)
+docker compose up -d prometheus-proxy
+
+# VictoriaMetrics (stores synthetic data via remote_write)
+docker compose up -d victoriametrics
+```
+
 ## License
 
 Apache-2.0

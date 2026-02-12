@@ -1,0 +1,28 @@
+services:
+  prometheus-proxy:
+    image: ${PROMETHEUS_IMAGE:-prom/prometheus:latest}
+    container_name: tsdb-pair-compare-prometheus-proxy
+    ports:
+      - "19090:9090"
+    volumes:
+      - ./configs/prometheus.yaml:/etc/prometheus/prometheus.yml:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.retention.time=1h"
+      - "--storage.tsdb.path=/tmp/prometheus"
+      - "--web.enable-lifecycle"
+
+  victoriametrics:
+    image: ${VICTORIAMETRICS_IMAGE:-victoriametrics/victoria-metrics:latest}
+    container_name: tsdb-pair-compare-victoriametrics
+    ports:
+      - "8429:8428"
+    volumes:
+      - victoriametrics-data:/victoria-metrics-data
+    command:
+      - "-storage.minFreeDiskSpaceBytes=0"
+
+volumes:
+  victoriametrics-data: {}

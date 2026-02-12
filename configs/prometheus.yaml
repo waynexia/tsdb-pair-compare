@@ -1,0 +1,8 @@
+global:
+  scrape_interval: 1h
+
+scrape_configs: []
+
+remote_read:
+  - url: "http://host.docker.internal:4000/v1/prometheus/read?db=prometheus_proxy"
+    read_recent: true

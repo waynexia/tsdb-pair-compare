@@ -1,0 +1,41 @@
+[project]
+name = "tsdb-pair-compare"
+version = "0.1.0"
+description = "Pair-compare PromQL results across Prometheus-compatible engines (GreptimeDB, Prometheus, VictoriaMetrics)"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Apache-2.0" }
+dependencies = [
+  "protobuf>=5.26.0",
+  "python-snappy>=0.7.0",
+  "requests>=2.31.0",
+]
+
+[project.scripts]
+tsdb-pair-compare = "tsdb_pair_compare.cli:main"
+
+[dependency-groups]
+dev = [
+  "ruff>=0.9.0",
+  "types-requests>=2.31.0.20240106",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = [
+  "E501", # line length handled by formatter
+]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[build-system]
+requires = ["hatchling>=1.22.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/tsdb_pair_compare", "src/prometheus"]

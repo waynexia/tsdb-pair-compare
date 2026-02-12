@@ -1099,9 +1099,10 @@ def build_parser() -> argparse.ArgumentParser:
         "run",
         help="Generate synthetic data, ingest, query engines and compare results",
     )
-    run_p.add_argument("--greptime-url", default="http://localhost:4000")
-    run_p.add_argument("--prom-url", default="http://localhost:19090")
-    run_p.add_argument("--vm-url", default="http://localhost:8429")
+    # Prefer IPv4 defaults to avoid localhost resolving to ::1 on some hosts.
+    run_p.add_argument("--greptime-url", default="http://127.0.0.1:4000")
+    run_p.add_argument("--prom-url", default="http://127.0.0.1:19090")
+    run_p.add_argument("--vm-url", default="http://127.0.0.1:8429")
     run_p.add_argument(
         "--reference",
         action="append",

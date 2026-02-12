@@ -84,5 +84,6 @@ uv run tsdb-pair-compare run \\
   --start-ms 1770543900000 \\
   --end-ms-exclusive 1770630300000 \\
   --step-seconds 300 \\
+  --series-per-metric 1 \\
   --vm-url http://127.0.0.1:8429
 ```
